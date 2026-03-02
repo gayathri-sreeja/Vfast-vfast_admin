@@ -1,302 +1,991 @@
-<!DOCTYPE html>
+﻿<!doctype html>
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Hostel Booking Management Dashboard</title>
-  
-  <!-- Bootstrap CSS v5.3.2 -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"
-  integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous" />
-  
-  <!-- FontAwesome JSDeliver CDN Latest -->
-  <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/fontawesome.min.css" rel="stylesheet"
-  integrity="sha256-TBe0l9PhFaVR3DwHmA2jQbUf1y6yQ22RBgJKKkNkC50=" crossorigin="anonymous">
-  
-  <!-- Custom CSS -->
-  <link rel="stylesheet" href="src/css/style.css">
-  <!-- Custom VFAST Styles -->
-  <link rel="stylesheet" href="src/css/vfast-style.css" type="text/css">
+    <title>Admin Dashboard | VFAST â€” BITS Pilani</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
 
-  <script src="src/js/api-client.js" type="text/javascript"></script>
-  <script>
-    if(!getAuthToken()) {
-      clearAuthToken();
-      window.location.href = "./login.html"
-    }
-  </script>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous" />
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" crossorigin="anonymous" />
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <style>
+        /* â”€â”€ Tokens â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+        :root {
+            --navy:        #0d1b5e;
+            --navy-mid:    #1a2f7a;
+            --green:       #1a6e1a;
+            --green-dark:  #155c15;
+            --green-light: #e8f5e8;
+            --blue-accent: #4a6cf7;
+            --bg:          #dde3f0;
+            --bg2:         #edf0f8;
+            --sidebar-w:   240px;
+            --topbar-h:    60px;
+            --card-r:      14px;
+            --shadow-sm:   0 2px 8px rgba(13,27,94,.08);
+            --shadow-md:   0 6px 22px rgba(13,27,94,.12);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: #1a1a2e;
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f0f3fa; }
+        ::-webkit-scrollbar-thumb { background: #c0c8e8; border-radius: 3px; }
+
+        /* â•â•â•â• TOP BAR â•â•â•â• */
+        .topbar {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: var(--topbar-h);
+            background: var(--navy);
+            display: flex;
+            align-items: center;
+            padding: 0 20px 0 0;
+            z-index: 500;
+            box-shadow: 0 2px 12px rgba(0,0,0,.25);
+        }
+
+        .topbar-brand {
+            width: var(--sidebar-w);
+            min-width: var(--sidebar-w);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 16px;
+            border-right: 1px solid rgba(255,255,255,.1);
+            height: 100%;
+            text-decoration: none;
+        }
+
+        .topbar-brand img {
+            height: 32px;
+            filter: brightness(0) invert(1);
+            opacity: .9;
+        }
+
+        .topbar-brand-text strong {
+            display: block;
+            color: #fff;
+            font-size: 13.5px;
+            font-weight: 700;
+        }
+
+        .topbar-brand-text span {
+            display: block;
+            color: rgba(255,255,255,.55);
+            font-size: 10.5px;
+        }
+
+        .topbar-body {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-left: 20px;
+        }
+
+        .topbar-title {
+            color: rgba(255,255,255,.75);
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .topbar-title strong { color: #fff; font-weight: 700; }
+
+        .topbar-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-pill {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            background: rgba(255,255,255,.1);
+            border: 1px solid rgba(255,255,255,.15);
+            border-radius: 40px;
+            padding: 5px 14px 5px 6px;
+        }
+
+        .user-avatar {
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            background: var(--green);
+            color: #fff;
+            font-weight: 700;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .user-name-wrap strong {
+            display: block;
+            color: #fff;
+            font-size: 12.5px;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        .user-name-wrap span {
+            display: block;
+            color: rgba(255,255,255,.55);
+            font-size: 10.5px;
+        }
+
+        .topbar-btn {
+            background: rgba(255,255,255,.1);
+            border: 1px solid rgba(255,255,255,.18);
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            font-size: 12.5px;
+            font-weight: 600;
+            padding: 7px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background .2s, border-color .2s;
+            white-space: nowrap;
+        }
+
+        .topbar-btn:hover {
+            background: rgba(255,255,255,.18);
+            border-color: rgba(255,255,255,.3);
+            color: #fff;
+        }
+
+        .topbar-btn.btn-logout {
+            background: rgba(220,53,69,.25);
+            border-color: rgba(220,53,69,.4);
+        }
+
+        .topbar-btn.btn-logout:hover { background: rgba(220,53,69,.4); }
+
+        .mobile-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 8px;
+            margin-right: 6px;
+        }
+
+        /* â•â•â•â• SIDEBAR â•â•â•â• */
+        .sidebar {
+            position: fixed;
+            top: var(--topbar-h);
+            left: 0;
+            width: var(--sidebar-w);
+            height: calc(100vh - var(--topbar-h));
+            background: #fff;
+            border-right: 1px solid #dde2f0;
+            overflow-y: auto;
+            z-index: 400;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-section { padding: 16px 12px 6px; }
+
+        .sidebar-section-label {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #a0aac0;
+            padding: 0 8px;
+            margin-bottom: 4px;
+        }
+
+        .sidebar-menu { list-style: none; padding: 0; margin: 0; }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 9px;
+            color: #5a6a8e;
+            text-decoration: none;
+            font-size: 13.5px;
+            font-weight: 500;
+            transition: background .15s, color .15s;
+            margin-bottom: 2px;
+        }
+
+        .sidebar-menu a i { width: 18px; text-align: center; font-size: 14px; }
+
+        .sidebar-menu a:hover { background: var(--bg2); color: var(--navy); }
+
+        .sidebar-menu a.active {
+            background: #e8f0fe;
+            color: var(--blue-accent);
+            font-weight: 600;
+        }
+
+        .sidebar-menu a.active i { color: var(--blue-accent); }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 12px;
+            border-top: 1px solid #edf0f8;
+        }
+
+        .sidebar-footer-text { font-size: 11px; color: #aab0c8; text-align: center; }
+
+        /* â•â•â•â• MAIN â•â•â•â• */
+        .main-content {
+            margin-left: var(--sidebar-w);
+            margin-top: var(--topbar-h);
+            padding: 28px 28px 40px;
+            min-height: calc(100vh - var(--topbar-h));
+        }
+
+        .page-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .page-header-left h1 {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--navy);
+            margin: 0 0 3px;
+        }
+
+        .page-header-left p { font-size: 13px; color: #7a8ab0; margin: 0; }
+
+        /* Section label */
+        .section-label {
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #8a9ac0;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .section-label::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #dde2f0;
+        }
+
+        /* Alerts */
+        .alert-box {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 500;
+            margin-bottom: 16px;
+            animation: fadeDown .3s ease;
+        }
+
+        .alert-box.show { display: flex; }
+        .alert-error   { background:#fff2f2; border:1px solid #f5c6c6; color:#c0392b; }
+        .alert-success { background:#f0faf0; border:1px solid #a8d8a8; color:var(--green); }
+
+        @keyframes fadeDown {
+            from { opacity:0; transform:translateY(-8px); }
+            to   { opacity:1; transform:translateY(0); }
+        }
+
+        /* Info card */
+        .info-card {
+            background: #fff;
+            border-radius: var(--card-r);
+            box-shadow: var(--shadow-sm);
+            padding: 20px;
+            border-left: 4px solid var(--navy);
+            margin-bottom: 20px;
+        }
+
+        .info-card.green { border-left-color: var(--green); }
+
+        .info-card-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--navy);
+            text-transform: uppercase;
+            letter-spacing: .6px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .info-label {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .5px;
+            text-transform: uppercase;
+            color: #a0aac0;
+            margin-bottom: 3px;
+        }
+
+        .info-value { font-size: 14.5px; font-weight: 600; color: #1a1a2e; }
+
+        /* Permissions */
+        .permissions-wrap {
+            background: #fff;
+            border-radius: var(--card-r);
+            box-shadow: var(--shadow-sm);
+            padding: 18px 20px;
+            margin-bottom: 24px;
+        }
+
+        .permissions-list { display: flex; flex-wrap: wrap; gap: 8px; }
+
+        .permission-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #e8f0fe;
+            color: var(--blue-accent);
+            border: 1px solid #c5d4fb;
+            border-radius: 20px;
+            padding: 5px 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-role {
+            background: var(--navy);
+            color: #fff;
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-level {
+            background: #e8f0fe;
+            color: var(--blue-accent);
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* Stat cards */
+        .stat-card {
+            background: #fff;
+            border-radius: var(--card-r);
+            box-shadow: var(--shadow-sm);
+            padding: 18px 16px;
+            text-align: center;
+            margin-bottom: 16px;
+            transition: transform .2s, box-shadow .2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+        }
+
+        .stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+
+        .stat-card.primary::before { background: var(--blue-accent); }
+        .stat-card.success::before { background: var(--green); }
+        .stat-card.danger::before  { background: #e74c3c; }
+        .stat-card.warning::before { background: #f39c12; }
+        .stat-card.navy::before    { background: var(--navy); }
+
+        .stat-icon { font-size: 24px; margin-bottom: 10px; }
+
+        .stat-card.primary .stat-icon { color: var(--blue-accent); }
+        .stat-card.success .stat-icon { color: var(--green); }
+        .stat-card.danger  .stat-icon { color: #e74c3c; }
+        .stat-card.warning .stat-icon { color: #f39c12; }
+        .stat-card.navy    .stat-icon { color: var(--navy); }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 800;
+            color: #1a1a2e;
+            line-height: 1;
+            margin-bottom: 6px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: #8a9ac0;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+        }
+
+        /* Section card */
+        .section-card {
+            background: #fff;
+            border-radius: var(--card-r);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+
+        .section-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            border-bottom: 1px solid #edf0f8;
+        }
+
+        .section-card-header h5 {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--navy);
+            margin: 0;
+        }
+
+        .btn-refresh {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: var(--bg2);
+            border: 1px solid #dde2f0;
+            color: #5a6a8e;
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background .2s, color .2s;
+        }
+
+        .btn-refresh:hover { background: #e8f0fe; color: var(--blue-accent); border-color: #c5d4fb; }
+
+        /* Table */
+        .table thead th {
+            font-size: 10.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            color: #8a9ac0;
+            background: #f8f9fe;
+            border-bottom: 1px solid #edf0f8;
+            padding: 10px 14px;
+        }
+
+        .table tbody td {
+            font-size: 13px;
+            color: #1a1a2e;
+            padding: 10px 14px;
+            vertical-align: middle;
+            border-bottom: 1px solid #f4f6fd;
+        }
+
+        .table tbody tr:last-child td { border-bottom: none; }
+        .table tbody tr:hover td { background: #f8f9fe; }
+
+        /* Center block */
+        .center-block {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 48px 20px;
+            color: #a0aac0;
+            gap: 12px;
+        }
+
+        .center-block i { font-size: 2.2rem; opacity: .4; }
+        .center-block p { font-size: 13px; font-weight: 500; margin: 0; }
+
+        .spinner-border { color: var(--blue-accent); }
+
+        /* Footer */
+        .page-footer {
+            text-align: center;
+            padding: 20px 0 0;
+            font-size: 12px;
+            color: #a0aac0;
+            border-top: 1px solid #dde2f0;
+            margin-top: 12px;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) { .topbar-title { display: none; } }
+
+        @media (max-width: 768px) {
+            .mobile-toggle { display: block; }
+
+            .sidebar {
+                left: calc(-1 * var(--sidebar-w));
+                transition: left .25s ease;
+            }
+
+            .sidebar.open {
+                left: 0;
+                box-shadow: 4px 0 20px rgba(0,0,0,.15);
+            }
+
+            .main-content { margin-left: 0; padding: 20px 16px 32px; }
+
+            .topbar-brand { width: auto; min-width: unset; border-right: none; }
+
+            .user-name-wrap { display: none; }
+        }
+
+        .hide { display: none !important; }
+    </style>
 </head>
 
 <body>
 
-  <!-- Sidebar Menu -->
-  <div class="d-flex flex-column bg-dark text-white vh-100 p-3" style="width: 220px; position: fixed;">
-    <div class="logo d-block bg-white p-3 rounded">
-        <a href="." style="margin-left: 18px;">
-            <img src="src/img/logo.png" alt="" height="35">
-        </a>
-    </div>
-    <h2 class="my-3">VFAST Admin</h2>
-    <ul class="nav nav-pills flex-column h-100">
-      <li class="nav-item mb-2">
-        <a class="nav-link text-white active" onclick="showView('dashboard')" role="button">
-          <i class="fa fa-dashboard"></i> &nbsp; Dashboard
-        </a>
-      </li>
-      <li class="nav-item mb-2">
-        <a class="nav-link text-white" onclick="showView('request')" role="button">
-          <i class="fa fa-file"></i> &nbsp; Request Details
-        </a>
-      </li>
-      <li class="nav-item mb-2">
-        <a class="nav-link text-white" onclick="showView('availability')" role="button">
-          <i class="fa fa-check-circle"></i> &nbsp; Availability
-        </a>
-      </li>
-      <li class="nav-item mb-2">
-        <a class="nav-link text-white" onclick="showView('rooms')" role="button">
-          <i class="fa fa-bed"></i> &nbsp; Rooms
-        </a>
-      </li>
-      <li class="nav-item mb-2 flex-grow-1 align-content-end">
-        <a class="nav-link text-danger btn" onclick="clearAuthToken();document.location.reload();" role="button">
-          <i class="fa fa-power-off"></i> &nbsp; Log out
-        </a>
-      </li>
-    </ul>
-  </div>
+    <!-- TOP BAR -->
+    <header class="topbar">
+        <button class="mobile-toggle" onclick="toggleSidebar()">
+            <i class="fas fa-bars"></i>
+        </button>
 
-  <!-- Content Area -->
-  <div class="container-fluid" style="margin-left: 220px; padding: 20px; width: auto;">
-
-    <!-- Dashboard View -->
-    <div id="dashboard" class="view active">
-      <div class="row text-white my-4 g-4">
-        <!-- Bookings Card -->
-        <div class="col-lg-4 col-md-6">
-          <div class="card bg-primary text-white h-100 shadow-sm">
-            <div class="card-body">
-              <div class="d-flex align-items-center mb-3">
-                <i class="fa fa-calendar-day fa-2x me-3"></i>
-                <h5 class="card-title mb-0">Bookings</h5>
-              </div>
-              <div class="row">
-                <div class="col text-center">
-                  <h6>Today</h6>
-                  <p id="bookingsToday" class="display-6 fw-bold">0</p>
-                </div>
-                <div class="col text-center">
-                  <h6>Total</h6>
-                  <p id="totalBookings" class="display-6 fw-bold">0</p>
-                </div>
-              </div>
+        <a href="index.html" class="topbar-brand">
+            <img src="https://upload.wikimedia.org/wikipedia/en/d/d3/BITS_Pilani-Logo.svg"
+                 alt="BITS Pilani"
+                 onerror="this.style.display='none'">
+            <div class="topbar-brand-text">
+                <strong>BITS Pilani</strong>
+                <span>VFAST Admin</span>
             </div>
-          </div>
-        </div>
+        </a>
 
-        <!-- Arrivals Card (Customers Arrived) -->
-        <div class="col-lg-4 col-md-6">
-          <div class="card bg-success text-white h-100 shadow-sm">
-            <div class="card-body">
-              <div class="d-flex align-items-center mb-3">
-                <i class="fa fa-user-check fa-2x me-3"></i>
-                <h5 class="card-title mb-0">Arrivals</h5>
-              </div>
-              <div class="row">
-                <div class="col text-center">
-                  <h6>Pending</h6>
-                  <p id="arrivalsPending" class="display-6 fw-bold">0</p>
+        <div class="topbar-body">
+            <span class="topbar-title">
+                Room Reservation &amp; Stay Management â€” <strong>Admin Dashboard</strong>
+            </span>
+
+            <div class="topbar-user">
+                <div class="user-pill">
+                    <div class="user-avatar" id="userAvatar">A</div>
+                    <div class="user-name-wrap">
+                        <strong id="userName">Loadingâ€¦</strong>
+                        <span id="userRole">Admin</span>
+                    </div>
                 </div>
-                <div class="col text-center">
-                  <h6>Completed</h6>
-                  <p id="arrivalsCompleted" class="display-6 fw-bold">0</p>
-                </div>
-              </div>
+                <a href="change-password.html" class="topbar-btn">
+                    <i class="fas fa-key"></i> Change Password
+                </a>
+                <button class="topbar-btn btn-logout" onclick="adminLogout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
             </div>
-          </div>
         </div>
+    </header>
 
-        <!-- Departures Card (Customers Departed) -->
-        <div class="col-lg-4 col-md-6">
-          <div class="card bg-danger text-white h-100 shadow-sm">
-            <div class="card-body">
-              <div class="d-flex align-items-center mb-3">
-                <i class="fa fa-user-minus fa-2x me-3"></i>
-                <h5 class="card-title mb-0">Departures</h5>
-              </div>
-              <div class="row">
-                <div class="col text-center">
-                  <h6>Pending</h6>
-                  <p id="departuresPending" class="display-6 fw-bold">0</p>
-                </div>
-                <div class="col text-center">
-                  <h6>Completed</h6>
-                  <p id="departuresCompleted" class="display-6 fw-bold">0</p>
-                </div>
-              </div>
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-section">
+            <div class="sidebar-section-label">Navigation</div>
+            <ul class="sidebar-menu">
+                <li><a href="index.html" class="active"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
+                <li><a href="reservations.html"><i class="fas fa-calendar-check"></i><span>Reservations</span></a></li>
+                <li><a href="#rooms"><i class="fas fa-door-open"></i><span>Rooms</span></a></li>
+                <li><a href="#guests"><i class="fas fa-users"></i><span>Guests</span></a></li>
+                <li><a href="#reports"><i class="fas fa-chart-bar"></i><span>Reports</span></a></li>
+            </ul>
+        </div>
+        <div class="sidebar-section">
+            <div class="sidebar-section-label">Account</div>
+            <ul class="sidebar-menu">
+                <li><a href="change-password.html"><i class="fas fa-key"></i><span>Change Password</span></a></li>
+            </ul>
+        </div>
+        <div class="sidebar-footer">
+            <div class="sidebar-footer-text">&copy; 2026 VFAST Â· BITS Pilani</div>
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main-content">
+
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="page-header-left">
+                <h1>Dashboard</h1>
+                <p id="headerDate">Loading dateâ€¦</p>
             </div>
-          </div>
         </div>
-      </div>
 
-      <hr>
-
-      <!-- Today's Bookings Table -->
-      <div class="table-responsive my-3">
-        <h3 class="mb-3">Today's Bookings
-          <span class="badge bg-secondary" id="todayBookingsCount">0</span>
-        </h3>
-        <table class="table table-bordered table-striped">
-          <thead class="table-light" about="todayBookingsTable" title="Today's Bookings">
-            <tr>
-              <th>Reservation No</th>
-              <th>Name</th>
-              <th>Check In</th>
-              <th>Check Out</th>
-              <th>Status</th>
-              <th>Phone</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="bookingsTableBody">
-            <!-- Data will be inserted here dynamically -->
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- Request View -->
-    <div id="request" class="view d-none">
-      <div class="table-responsive my-3">
-        <h3 class="mb-3">Request Details</h3>
-        <div class="mb-3">
-          <div class="input-group">
-            <span class="input-group-text">From</span>
-            <input type="text" id="startDate" class="form-control" placeholder="Start Date" value="">
-            <span class="input-group-text">to</span>
-            <input type="text" id="endDate" class="form-control" placeholder="End Date" value="">
-          </div>
-          </div>
-        <table class="table table-bordered table-striped">
-          <thead class="table-light">
-            <tr>
-              <th class="text-center">S.No.</th>
-              <th>Name</th>
-              <th>Check In</th>
-              <th>Check Out</th>
-              <th>Status</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="requestTableBody">
-            <!-- Data will be inserted here dynamically -->
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- Availability View -->
-    <div id="availability" class="view d-none">
-      <h3>Room Availability</h3>
-      <div class="mb-3">
-      <div class="input-group">
-        <span class="input-group-text">From</span>
-        <input type="text" id="startDate" class="form-control" placeholder="Start Date" value="">
-        <span class="input-group-text">to</span>
-        <input type="text" id="endDate" class="form-control" placeholder="End Date" value="">
-      </div>
-      </div>
-      <div class="table-responsive my-3">
-      <table class="table table-bordered table-striped">
-        <thead class="table-light">
-        <tr>
-          <th>Room Type</th>
-          <!-- <th>Total Rooms</th> -->
-          <th>Available</th>
-        </tr>
-        </thead>
-        <tbody id="availabilityTableBody">
-        <!-- Data will be inserted here dynamically -->
-        </tbody>
-      </table>
-      </div>
-    </div>
-
-    <!-- Rooms View -->
-    <div id="rooms" class="view d-none">
-      <h3>Room Status</h3>
-      <div id="roomsGrid" class="mt-3 rooms-grid">
-        <!-- Data will be inserted here dynamically -->
-      </div>
-    </div>
-
-  </div>
-
-  <!-- Booking Details Modal -->
-  <div class="modal fade" id="bookingModal" tabindex="-1" aria-labelledby="bookingModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title" id="bookingModalLabel">Booking Details</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <!-- Alerts -->
+        <div id="successAlert" class="alert-box alert-success" role="alert">
+            <i class="fas fa-circle-check"></i>
+            <span id="successMessage"></span>
         </div>
-        <div class="modal-body">
-          <ul class="list-group">
-            <li class="list-group-item"><strong>Booking Id:</strong> <span id="modalReservationNo"></span></li>
-            <li class="list-group-item"><strong>Name:</strong> <span id="modalName"></span></li>
-            <li class="list-group-item"><strong>Gender:</strong> <span id="modalGender" class="text-capitalize"></span></li>
-            <li class="list-group-item"><strong>Check In:</strong> <span id="modalCheckIn"></span></li>
-            <li class="list-group-item"><strong>Check Out:</strong> <span id="modalCheckOut"></span></li>
-            <li class="list-group-item"><strong>Status:</strong> <span id="modalStatus"></span></li>
-            <li class="list-group-item"><strong>Phone:</strong> <span id="modalPhone"></span></li>
-            <li class="list-group-item"><strong>Reason:</strong> <span id="modalReason"></span></li>
-            <li class="list-group-item"><strong>RoomType:</strong> <span id="modelRoomType"></span></li>
-            <li class="list-group-item">
-              <strong>Select Room Count:</strong>
-              <select id="modalRoomCountSelect" class="form-select"></select>
-            </li>
-            <li class="list-group-item">
-              <strong>Select Room Numbers:</strong>
-              <div id="modalRoomNumbersContainer"></div>
-            </li>
-          </ul>
+        <div id="errorAlert" class="alert-box alert-error" role="alert">
+            <i class="fas fa-circle-xmark"></i>
+            <span id="errorMessage"></span>
         </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-          <button type="button" class="btn btn-primary" id="saveBookingChanges">Save</button>
+
+        <!-- Admin Info -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="info-card">
+                    <div class="info-card-title"><i class="fas fa-user" style="color:var(--navy)"></i> Admin Information</div>
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <div class="info-label">Full Name</div>
+                            <div class="info-value" id="displayName">Loadingâ€¦</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="info-label">Email Address</div>
+                            <div class="info-value" id="displayEmail" style="font-size:13px">Loadingâ€¦</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="info-card green">
+                    <div class="info-card-title"><i class="fas fa-shield-halved" style="color:var(--green)"></i> Role &amp; Access</div>
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <div class="info-label">Role</div>
+                            <span class="badge-role" id="displayRole">Loadingâ€¦</span>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="info-label">Hierarchy Level</div>
+                            <span class="badge-level" id="displayHierarchy">Level 0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
-      </div>
-    </div>
-  </div>
 
-  <!-- Include jQuery and jQuery UI for datepicker -->
-  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-  <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
-  <link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+        <!-- Permissions -->
+        <div class="permissions-wrap mb-4">
+            <div class="info-card-title"><i class="fas fa-check-circle" style="color:var(--green)"></i> Assigned Permissions</div>
+            <div class="permissions-list" id="permissionsList">
+                <div class="center-block" style="padding:14px 0">
+                    <div class="spinner-border spinner-border-sm" role="status"></div>
+                </div>
+            </div>
+        </div>
 
-  <!-- Bootstrap JS Bundle -->
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+        <!-- Booking Overview -->
+        <div class="section-label"><i class="fas fa-calendar-alt"></i> Booking Overview</div>
+        <div class="row mb-2">
+            <div class="col-6 col-md-3">
+                <div class="stat-card navy">
+                    <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+                    <div class="stat-value" id="statTotalBookings"><span class="spinner-border spinner-border-sm"></span></div>
+                    <div class="stat-label">Total Bookings</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card warning">
+                    <div class="stat-icon"><i class="fas fa-hourglass-half"></i></div>
+                    <div class="stat-value" id="statPendingBookings"><span class="spinner-border spinner-border-sm"></span></div>
+                    <div class="stat-label">Pending Approval</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card success">
+                    <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+                    <div class="stat-value" id="statApprovedBookings"><span class="spinner-border spinner-border-sm"></span></div>
+                    <div class="stat-label">Approved</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card primary">
+                    <div class="stat-icon"><i class="fas fa-user-check"></i></div>
+                    <div class="stat-value" id="statCheckedIn"><span class="spinner-border spinner-border-sm"></span></div>
+                    <div class="stat-label">Checked-In</div>
+                </div>
+            </div>
+        </div>
 
-  <!-- Font Awesome Kit -->
-  <!-- <script src="https://kit.fontawesome.com/6cd8939dc5.js"></script> -->
+        <!-- Rooms & Users -->
+        <div class="section-label mt-2"><i class="fas fa-building"></i> Rooms &amp; Users</div>
+        <div class="row mb-2">
+            <div class="col-6 col-md-3">
+                <div class="stat-card success">
+                    <div class="stat-icon"><i class="fas fa-door-open"></i></div>
+                    <div class="stat-value" id="statAvailableRooms"><span class="spinner-border spinner-border-sm"></span></div>
+                    <div class="stat-label">Rooms Available</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card danger">
+                    <div class="stat-icon"><i class="fas fa-door-closed"></i></div>
+                    <div class="stat-value" id="statOccupiedRooms"><span class="spinner-border spinner-border-sm"></span></div>
+                    <div class="stat-label">Rooms Occupied</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card navy">
+                    <div class="stat-icon"><i class="fas fa-users"></i></div>
+                    <div class="stat-value" id="statTotalUsers"><span class="spinner-border spinner-border-sm"></span></div>
+                    <div class="stat-label">Registered Users</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card primary">
+                    <div class="stat-icon"><i class="fas fa-sign-in-alt"></i></div>
+                    <div class="stat-value" id="statTotalLogins"><span class="spinner-border spinner-border-sm"></span></div>
+                    <div class="stat-label">Your Logins</div>
+                </div>
+            </div>
+        </div>
 
-  <!-- Font Awesome JSDelver CDN Latest static-->
-  <script src="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/js/all.min.js" integrity="sha256-BAR0H3Qu2PCfoVr6CtZrcnbK3VKenmUF9C6IqgsNsNU=" crossorigin="anonymous"></script>
+        <!-- Today's Activity -->
+        <div class="section-label mt-2"><i class="fas fa-calendar-day"></i> Today's Activity</div>
+        <div class="row mb-4">
+            <div class="col-6 col-md-3">
+                <div class="stat-card success">
+                    <div class="stat-icon"><i class="fas fa-arrow-right-to-bracket"></i></div>
+                    <div class="stat-value" id="statCheckinsToday"><span class="spinner-border spinner-border-sm"></span></div>
+                    <div class="stat-label">Check-ins Today</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card navy">
+                    <div class="stat-icon"><i class="fas fa-arrow-right-from-bracket"></i></div>
+                    <div class="stat-value" id="statCheckoutsToday"><span class="spinner-border spinner-border-sm"></span></div>
+                    <div class="stat-label">Check-outs Today</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card danger">
+                    <div class="stat-icon"><i class="fas fa-circle-xmark"></i></div>
+                    <div class="stat-value" id="statRejected"><span class="spinner-border spinner-border-sm"></span></div>
+                    <div class="stat-label">Rejected</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card warning" id="roleStatCard" style="display:none;">
+                    <div class="stat-icon"><i id="roleStatIcon" class="fas fa-star"></i></div>
+                    <div class="stat-value" id="statRoleValue"><span class="spinner-border spinner-border-sm"></span></div>
+                    <div class="stat-label" id="roleStatLabel">My Actions</div>
+                </div>
+            </div>
+        </div>
 
+        <!-- Recent Bookings -->
+        <div class="section-card">
+            <div class="section-card-header">
+                <h5><i class="fas fa-list-check me-2" style="color:var(--navy)"></i>Recent Booking Requests</h5>
+                <button class="btn-refresh" onclick="loadDashboardStats()">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+            </div>
+            <div id="recentBookingsContainer">
+                <div class="center-block">
+                    <div class="spinner-border" role="status"></div>
+                    <p>Loading bookingsâ€¦</p>
+                </div>
+            </div>
+        </div>
 
-  <!-- Custom Script -->
-  <script src="src/js/script.js" type="text/javascript"></script>
-  <script>
-      // Redirect to login if user is not logged in
-      (!getAuthToken()) && window.location.replace("./login.html");
-      
-      $(function() {
-        $("#startDate, #endDate").datepicker({
-          dateFormat: "yy-mm-dd"
+        <!-- Footer -->
+        <div class="page-footer">
+            &copy; 2026 VFAST â€” BITS Pilani &nbsp;|&nbsp; Visitor Facilitation &amp; Stay Management &nbsp;|&nbsp; v1.0.0
+        </div>
+
+    </main>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+    <script src="src/js/api-client.js"></script>
+    <script src="src/js/auth.js"></script>
+
+    <script>
+        window.addEventListener('DOMContentLoaded', async () => {
+            if (!getAuthToken()) { window.location.href = './login.html'; return; }
+            updateDate();
+            await loadAdminProfile();
+            await loadDashboardStats();
         });
-      });
-  </script>
-  
+
+        function updateDate() {
+            const opts = { weekday:'long', year:'numeric', month:'long', day:'numeric' };
+            document.getElementById('headerDate').textContent = new Date().toLocaleDateString('en-US', opts);
+        }
+
+        async function loadAdminProfile() {
+            try {
+                const profile = await getAdminProfile();
+                if (!profile) { clearAuthToken(); window.location.href = './login.html'; return; }
+                displayAdminInfo(profile);
+            } catch (e) { console.error(e); showError('Failed to load admin profile'); }
+        }
+
+        function displayAdminInfo(data) {
+            const initials = data.name ? data.name.split(' ').map(n => n[0]).join('').toUpperCase() : 'A';
+            document.getElementById('userAvatar').textContent       = initials;
+            document.getElementById('userName').textContent         = data.name || 'Admin User';
+            document.getElementById('userRole').textContent         = data.role_name || 'Admin';
+            document.getElementById('displayName').textContent      = data.name || 'N/A';
+            document.getElementById('displayEmail').textContent     = data.email || 'N/A';
+            document.getElementById('displayRole').textContent      = data.role_name || 'N/A';
+            document.getElementById('displayHierarchy').textContent = `Level ${data.hierarchy_level || 0}`;
+            displayPermissions(data.permissions || []);
+        }
+
+        function displayPermissions(permissions) {
+            const list = document.getElementById('permissionsList');
+            list.innerHTML = '';
+            if (!permissions || permissions.length === 0) {
+                list.innerHTML = `<div class="center-block" style="padding:10px 0;flex-direction:row;gap:8px;">
+                    <i class="fas fa-lock" style="font-size:1rem;opacity:.4"></i><p>No permissions assigned</p></div>`;
+                return;
+            }
+            permissions.forEach(p => {
+                const tag = document.createElement('span');
+                tag.className = 'permission-tag';
+                tag.innerHTML = `<i class="fas fa-check"></i> ${p}`;
+                list.appendChild(tag);
+            });
+        }
+
+        async function loadDashboardStats() {
+            try {
+                const data = await apiRequest('/admin/stats', { method: 'GET' }, true);
+                if (!data) { showError('Failed to load dashboard statistics'); return; }
+
+                set('statTotalBookings',    data.bookings?.total      ?? 0);
+                set('statPendingBookings',  data.bookings?.pending     ?? 0);
+                set('statApprovedBookings', data.bookings?.approved    ?? 0);
+                set('statCheckedIn',        data.bookings?.checked_in  ?? 0);
+                set('statRejected',         data.bookings?.rejected    ?? 0);
+                set('statCheckinsToday',    data.today?.checkins       ?? 0);
+                set('statCheckoutsToday',   data.today?.checkouts      ?? 0);
+                set('statAvailableRooms',   data.rooms?.available      ?? 0);
+                set('statOccupiedRooms',    data.rooms?.occupied       ?? 0);
+                set('statTotalUsers',       data.users?.total          ?? 0);
+                set('statTotalLogins',      data.total_logins          ?? 0);
+
+                if (data.total_approvals !== undefined) {
+                    set('statRoleValue', data.total_approvals);
+                    document.getElementById('roleStatLabel').textContent = 'My Approvals';
+                    document.getElementById('roleStatIcon').className = 'fas fa-thumbs-up';
+                    document.getElementById('roleStatCard').style.display = '';
+                } else if (data.total_allocations !== undefined) {
+                    set('statRoleValue', data.total_allocations);
+                    document.getElementById('roleStatLabel').textContent = 'My Allocations';
+                    document.getElementById('roleStatIcon').className = 'fas fa-key';
+                    document.getElementById('roleStatCard').style.display = '';
+                }
+
+                renderRecentBookings(data.recent_bookings || []);
+            } catch (e) {
+                console.error(e);
+                showError('Failed to load dashboard statistics');
+                ['statTotalBookings','statPendingBookings','statApprovedBookings','statCheckedIn',
+                 'statRejected','statCheckinsToday','statCheckoutsToday','statAvailableRooms',
+                 'statOccupiedRooms','statTotalUsers','statTotalLogins'].forEach(id => set(id, 'â€”'));
+            }
+        }
+
+        function set(id, value) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = value;
+        }
+
+        const STATUS_BADGE = {
+            'PENDING':    'bg-warning text-dark',
+            'APPROVED':   'bg-success',
+            'REJECTED':   'bg-danger',
+            'CHECKED_IN': 'bg-primary',
+            'CHECKED_OUT':'bg-secondary',
+        };
+
+        function renderRecentBookings(bookings) {
+            const container = document.getElementById('recentBookingsContainer');
+            if (!bookings || bookings.length === 0) {
+                container.innerHTML = `<div class="center-block">
+                    <i class="fas fa-calendar-times"></i><p>No booking requests found</p></div>`;
+                return;
+            }
+            const rows = bookings.map(b => {
+                const cls = STATUS_BADGE[b.status] || 'bg-secondary';
+                return `<tr>
+                    <td class="ps-3 text-muted" style="font-weight:600">#${b.id}</td>
+                    <td style="font-weight:600">${esc(b.name)}</td>
+                    <td><small class="text-muted">${esc(b.email)}</small></td>
+                    <td>${b.check_in}</td>
+                    <td>${b.check_out}</td>
+                    <td><span class="badge ${cls}">${b.status}</span></td>
+                    <td>${b.pax}</td>
+                    <td><small class="text-muted">${b.submitted_at || 'â€”'}</small></td>
+                </tr>`;
+            }).join('');
+            container.innerHTML = `<div class="table-responsive">
+                <table class="table mb-0">
+                    <thead><tr>
+                        <th class="ps-3">ID</th><th>Guest</th><th>Email</th>
+                        <th>Check-in</th><th>Check-out</th><th>Status</th><th>Pax</th><th>Submitted</th>
+                    </tr></thead>
+                    <tbody>${rows}</tbody>
+                </table></div>`;
+        }
+
+        function esc(s) {
+            if (!s) return '';
+            return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+
+        function showError(message) {
+            const el = document.getElementById('errorAlert');
+            document.getElementById('errorMessage').textContent = message;
+            document.getElementById('successAlert').classList.remove('show');
+            el.classList.add('show');
+            setTimeout(() => el.classList.remove('show'), 5500);
+        }
+
+        function showSuccess(message) {
+            const el = document.getElementById('successAlert');
+            document.getElementById('successMessage').textContent = message;
+            document.getElementById('errorAlert').classList.remove('show');
+            el.classList.add('show');
+            setTimeout(() => el.classList.remove('show'), 5500);
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        document.addEventListener('click', e => {
+            const sidebar = document.getElementById('sidebar');
+            if (sidebar.classList.contains('open') &&
+                !sidebar.contains(e.target) &&
+                !e.target.closest('.mobile-toggle')) {
+                sidebar.classList.remove('open');
+            }
+        });
+    </script>
 </body>
+
 </html>

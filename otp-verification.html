@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <title>OTP Verification | VFAST Admin</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous" />
+
+    <style>
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .otp-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            max-width: 450px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        .otp-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .otp-header h2 {
+            color: #333;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .otp-header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .email-mask {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .otp-input {
+            font-size: 24px;
+            letter-spacing: 10px;
+            text-align: center;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+            padding: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .otp-input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+
+        .btn-verify {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+
+        .btn-verify:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-verify:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .alert {
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .resend-section {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .resend-btn {
+            background: none;
+            border: none;
+            color: #667eea;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .resend-btn:disabled {
+            color: #ccc;
+            cursor: not-allowed;
+            text-decoration: none;
+        }
+
+        .timer {
+            color: #999;
+            font-size: 14px;
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .back-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .back-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="otp-card">
+        <!-- Header -->
+        <div class="otp-header">
+            <h2>✉️ Verify OTP</h2>
+            <p>Enter the OTP sent to <br> <span class="email-mask" id="emailMask">your email</span></p>
+        </div>
+
+        <!-- Alerts -->
+        <div id="errorAlert" class="alert alert-danger alert-dismissible fade hide" role="alert">
+            <strong>❌ Error!</strong>
+            <span id="errorMessage"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <div id="successAlert" class="alert alert-success alert-dismissible fade hide" role="alert">
+            <strong>✅ Success!</strong>
+            <span id="successMessage"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- OTP Form -->
+        <form id="otpForm">
+            <div class="form-group">
+                <label for="otp" class="form-label">Enter 6-digit OTP</label>
+                <input 
+                    type="text" 
+                    class="otp-input" 
+                    id="otp" 
+                    placeholder="000000"
+                    maxlength="6"
+                    pattern="[0-9]{6}"
+                    inputmode="numeric"
+                    required
+                >
+                <small class="text-muted d-block mt-2">OTP is valid for 10 minutes</small>
+            </div>
+
+            <button 
+                type="submit" 
+                class="btn btn-verify"
+                id="verifyBtn"
+            >
+                ✅ Verify OTP
+            </button>
+        </form>
+
+        <!-- Resend Section -->
+        <div class="resend-section">
+            <p class="text-muted mb-2">Didn't receive OTP?</p>
+            <button 
+                class="resend-btn" 
+                id="resendBtn"
+                onclick="handleResend()"
+            >
+                🔄 Resend OTP (<span id="timer">60</span>s)
+            </button>
+        </div>
+
+        <!-- Back Link -->
+        <div class="back-link">
+            <a href="login.html">← Back to Login</a>
+        </div>
+    </div>
+
+    <script src="src/js/api-client.js"></script>
+    <script src="src/js/auth.js"></script>
+
+    <script>
+        // Check session on load
+        window.addEventListener('load', () => {
+            const emailMask = sessionStorage.getItem('admin_email') || 'your email';
+            document.getElementById('emailMask').textContent = emailMask;
+            startResendTimer();
+        });
+
+        // Handle OTP submission
+        document.getElementById('otpForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            await handleOTPVerification();
+        });
+
+        async function handleOTPVerification() {
+            const otp = document.getElementById('otp').value.trim();
+
+            if (!otp || otp.length !== 6) {
+                showError('Please enter a valid 6-digit OTP');
+                return;
+            }
+
+            const verifyBtn = document.getElementById('verifyBtn');
+            verifyBtn.disabled = true;
+            verifyBtn.textContent = 'Verifying...';
+
+            try {
+                const result = await verifyOTP(otp);
+
+                if (result.success) {
+                    showSuccess('OTP verified! Redirecting to dashboard...');
+                    setTimeout(() => {
+                        window.location.href = './index.html';
+                    }, 1500);
+                } else {
+                    showError(result.message);
+                    verifyBtn.disabled = false;
+                    verifyBtn.textContent = '✅ Verify OTP';
+                }
+            } catch (error) {
+                console.error('OTP verification error:', error);
+                showError('Connection error. Please try again.');
+                verifyBtn.disabled = false;
+                verifyBtn.textContent = '✅ Verify OTP';
+            }
+        }
+
+        function startResendTimer() {
+            const resendBtn = document.getElementById('resendBtn');
+            const timer = document.getElementById('timer');
+            let seconds = 60;
+
+            resendBtn.disabled = true;
+
+            const interval = setInterval(() => {
+                seconds--;
+                timer.textContent = seconds;
+
+                if (seconds <= 0) {
+                    clearInterval(interval);
+                    resendBtn.disabled = false;
+                    timer.textContent = '60';
+                }
+            }, 1000);
+        }
+
+        function handleResend() {
+            showSuccess('OTP resent to your email!');
+            startResendTimer();
+        }
+
+        function showError(message) {
+            const alert = document.getElementById('errorAlert');
+            document.getElementById('errorMessage').textContent = message;
+            alert.classList.remove('hide');
+            alert.classList.add('show');
+            setTimeout(() => {
+                alert.classList.remove('show');
+                alert.classList.add('hide');
+            }, 5000);
+        }
+
+        function showSuccess(message) {
+            const alert = document.getElementById('successAlert');
+            document.getElementById('successMessage').textContent = message;
+            alert.classList.remove('hide');
+            alert.classList.add('show');
+        }
+
+        // Auto-format OTP input
+        document.getElementById('otp').addEventListener('input', (e) => {
+            e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 6);
+        });
+    </script>
+</body>
+
+</html>

@@ -2,74 +2,554 @@
 <html lang="en">
 
 <head>
-    <title>Login | VFAST Admin Dashboard</title>
-    <!-- Required meta tags -->
+    <title>Admin Login | VFAST — BITS Pilani</title>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
 
-    <!-- Bootstrap CSS v5.3.2 -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous" />
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous" />
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" crossorigin="anonymous" />
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
-    <link rel="stylesheet" href="src/css/style.css" type="text/css">
-    <link rel="stylesheet" href="src/css/vfast-style.css" type="text/css">
-    <script src="https://www.google.com/recaptcha/api.js?render=6Le-7tUqAAAAAPCCz_3w1K_MoMkrzxajcDZ_GTA9" async defer></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #dde3f0;
+            background-image: radial-gradient(ellipse at 20% 50%, #c9d4ee 0%, #dde3f0 40%, #e8ebf5 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* ── Card ─────────────────────────────────── */
+        .login-card {
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 8px 40px rgba(100, 120, 180, 0.18), 0 2px 8px rgba(0,0,0,0.06);
+            width: 100%;
+            max-width: 480px;
+            padding: 44px 44px 36px;
+            animation: fadeUp 0.45s ease;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(18px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── Branding ──────────────────────────────── */
+        .brand-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-logo img {
+            height: 64px;
+            width: auto;
+        }
+
+        .brand-text h1 {
+            font-size: 26px;
+            font-weight: 800;
+            color: #0d1b5e;
+            margin: 0;
+            letter-spacing: -0.3px;
+        }
+
+        .brand-text p {
+            font-size: 11.5px;
+            color: #5a6a9e;
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        .brand-divider {
+            width: 48px;
+            height: 3px;
+            background: linear-gradient(90deg, #1a6e1a, #2ea62e);
+            border-radius: 2px;
+            margin: 2px auto 0;
+        }
+
+        .system-title {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .system-title h2 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin: 0 0 4px;
+        }
+
+        .system-title p {
+            font-size: 13px;
+            color: #7a8ab0;
+            margin: 0;
+        }
+
+        /* ── Form ──────────────────────────────────── */
+        .form-group {
+            margin-bottom: 18px;
+            position: relative;
+        }
+
+        .floating-input {
+            width: 100%;
+            padding: 14px 44px 14px 44px;
+            font-size: 14.5px;
+            border: 1.8px solid #d4d9ec;
+            border-radius: 12px;
+            background: #f8f9fe;
+            color: #1a1a2e;
+            outline: none;
+            transition: border-color 0.25s, box-shadow 0.25s, background 0.2s;
+        }
+
+        .floating-input::placeholder { color: #a0aac0; }
+
+        .floating-input:focus {
+            border-color: #4a6cf7;
+            background: #fff;
+            box-shadow: 0 0 0 3.5px rgba(74, 108, 247, 0.12);
+        }
+
+        .floating-input.input-error {
+            border-color: #e74c3c;
+            background: #fff8f8;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #8a9ac0;
+            font-size: 15px;
+            pointer-events: none;
+            transition: color 0.2s;
+        }
+
+        .form-group:focus-within .input-icon { color: #4a6cf7; }
+
+        .password-eye {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #8a9ac0;
+            font-size: 15px;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 6px;
+            transition: color 0.2s;
+            background: none;
+            border: none;
+        }
+
+        .password-eye:hover { color: #4a6cf7; }
+
+        /* ── Row: Remember / Forgot ────────────────── */
+        .form-row-aux {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 22px;
+            font-size: 13px;
+        }
+
+        .form-check-input:checked {
+            background-color: #1a6e1a;
+            border-color: #1a6e1a;
+        }
+
+        .form-check-label { color: #5a6a8e; cursor: pointer; }
+
+        .forgot-link {
+            color: #4a6cf7;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .forgot-link:hover { color: #1a6e1a; text-decoration: underline; }
+
+        /* ── Login Button ──────────────────────────── */
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            background: #1a6e1a;
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 15.5px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-login:hover:not(:disabled) {
+            background: #155c15;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(26, 110, 26, 0.30);
+        }
+
+        .btn-login:active:not(:disabled) { transform: translateY(0); }
+
+        .btn-login:disabled {
+            opacity: 0.68;
+            cursor: not-allowed;
+        }
+
+        /* ── Alerts ────────────────────────────────── */
+        .alert-box {
+            display: none;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 500;
+            margin-bottom: 18px;
+            animation: slideDown 0.3s ease;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .alert-box.show { display: flex; }
+
+        .alert-error {
+            background: #fff2f2;
+            border: 1px solid #f5c6c6;
+            color: #c0392b;
+        }
+
+        .alert-success {
+            background: #f0faf0;
+            border: 1px solid #a8d8a8;
+            color: #1a6e1a;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── Info strip ────────────────────────────── */
+        .info-strip {
+            margin-top: 22px;
+            background: #f4f6fd;
+            border: 1px solid #dde2f0;
+            border-radius: 12px;
+            padding: 14px 18px;
+            font-size: 12.5px;
+        }
+
+        .info-strip-title {
+            font-weight: 700;
+            color: #4a6cf7;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .info-strip-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px 12px;
+        }
+
+        .info-strip-item {
+            color: #5a6a8e;
+        }
+
+        .info-strip-item code {
+            background: #fff;
+            border: 1px solid #dde2f0;
+            border-radius: 5px;
+            padding: 1px 6px;
+            font-size: 12px;
+            color: #1a6e1a;
+            font-weight: 600;
+        }
+
+        /* ── Footer ────────────────────────────────── */
+        .login-footer {
+            text-align: center;
+            margin-top: 22px;
+            font-size: 12px;
+            color: #9aabb0;
+        }
+
+        /* ── Chip: system tag ──────────────────────── */
+        .system-chip {
+            display: inline-block;
+            background: #e8f0fe;
+            color: #4a6cf7;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 50px;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        @media (max-width: 520px) {
+            .login-card { padding: 32px 22px 28px; }
+            .brand-text h1 { font-size: 20px; }
+            .info-strip-grid { grid-template-columns: 1fr; }
+        }
+    </style>
 </head>
 
 <body>
-    <!-- Login Section Begin -->
-    <section class="login-section spad" style="height: 100vh;">
-        <div class="container h-100">
-            <div class="row h-100 justify-content-center align-items-center"> <!-- Center both vertically and horizontally -->
-                <div class="col-12 col-sm-8 col-md-6 col-lg-4"> <!-- Responsive column sizing -->
-                    <div class="text-center mb-4">
-                        <img src="src/img/logo.png" alt="logo" class="img-fluid m-auto my-3" style="width: 50%;">
-                        <h3>Login with Google</h3>
-                    </div>
-                    <div class="d-flex justify-content-center"> <!-- Center the Google Sign-in button -->
-                        <div id="g_id_onload"
-                            data-client_id="464794475879-742k1rji25rb0bg25lp0cv0c9l5n1ljj.apps.googleusercontent.com"
-                            data-context="signin"
-                            data-ux_mode="popup"
-                            data-callback="handleCredentialResponse"
-                            data-login_uri="https://2024h1120192p.github.io/vfast-admin/index.html"
-                            data-auto_select="false"
-                            data-itp_support="true">
-                        </div>
-    
-                        <div class="g_id_signin"
-                            data-type="standard"
-                            data-shape="rectangular"
-                            data-theme="filled_black"
-                            data-text="sign_in_with"
-                            data-size="large"
-                            data-logo_alignment="left">
-                        </div>
-                    </div>
+
+    <div class="login-card">
+
+        <!-- Brand Header -->
+        <div class="brand-header">
+            <div class="brand-logo">
+                <img src="https://upload.wikimedia.org/wikipedia/en/d/d3/BITS_Pilani-Logo.svg"
+                     alt="BITS Pilani"
+                     onerror="this.style.display='none'">
+                <div class="brand-text">
+                    <h1>BITS Pilani</h1>
+                    <p>Pilani | Dubai | Goa | Hyderabad | Mumbai<br><strong>An Institution of Eminence</strong></p>
                 </div>
             </div>
+            <div class="brand-divider"></div>
         </div>
-    </section>
-    <!-- Login Section End -->
 
-    <!-- Bootstrap JavaScript Libraries -->
-    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"
-        integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r"
-        crossorigin="anonymous"></script>
+        <!-- System Title -->
+        <div class="system-title">
+            <span class="system-chip"><i class="fas fa-building me-1"></i>Admin Portal</span>
+            <h2>VFAST Room Reservations</h2>
+            <p>Visitor Facilitation &amp; Stay Management</p>
+        </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.min.js"
-        integrity="sha384-BBtl+eGJRgqQAUMxJ7pMwbEyER4l1g+O15P+16Ep7Q9Q+zqX6gSbd85u4mG4QzX+"
-        crossorigin="anonymous"></script>
+        <!-- Error Alert -->
+        <div id="errorAlert" class="alert-box alert-error" role="alert">
+            <i class="fas fa-circle-xmark mt-1"></i>
+            <span id="errorMessage">An error occurred.</span>
+        </div>
 
-    <script src="src/js/api-client.js" type="text/javascript"></script>
-    <script src="src/js/google-login.js" defer type="text/javascript"></script>
+        <!-- Success Alert -->
+        <div id="successAlert" class="alert-box alert-success" role="alert">
+            <i class="fas fa-circle-check mt-1"></i>
+            <span id="successMessage">Success!</span>
+        </div>
+
+        <!-- Login Form -->
+        <form id="loginForm" novalidate>
+
+            <!-- Username -->
+            <div class="form-group">
+                <i class="fas fa-user input-icon"></i>
+                <input
+                    type="text"
+                    id="username"
+                    class="floating-input"
+                    placeholder="Username"
+                    autocomplete="username"
+                    required
+                />
+            </div>
+
+            <!-- Password -->
+            <div class="form-group">
+                <i class="fas fa-lock input-icon"></i>
+                <input
+                    type="password"
+                    id="password"
+                    class="floating-input"
+                    placeholder="Password"
+                    autocomplete="current-password"
+                    required
+                />
+                <button type="button" class="password-eye" id="eyeBtn" onclick="togglePasswordVisibility()" tabindex="-1">
+                    <i class="fas fa-eye-slash" id="eyeIcon"></i>
+                </button>
+            </div>
+
+            <!-- Remember / Forgot -->
+            <div class="form-row-aux">
+                <div class="form-check mb-0">
+                    <input type="checkbox" class="form-check-input" id="rememberMe">
+                    <label class="form-check-label" for="rememberMe">Remember me</label>
+                </div>
+                <a href="forgot-password.html" class="forgot-link">Forgot password?</a>
+            </div>
+
+            <!-- Submit -->
+            <button type="submit" class="btn-login" id="loginBtn">
+                <i class="fas fa-right-to-bracket" id="btnIcon"></i>
+                <span id="btnText">Login</span>
+                <span class="spinner-border spinner-border-sm" id="btnSpinner" style="display:none;" role="status"></span>
+            </button>
+
+        </form>
+
+        <!-- Credentials Info -->
+        <div class="info-strip">
+            <div class="info-strip-title">
+                <i class="fas fa-circle-info"></i> Test Credentials &mdash; Password: <code>admin123</code>
+            </div>
+            <div class="info-strip-grid">
+                <div class="info-strip-item">Operator: <code>operator</code></div>
+                <div class="info-strip-item">Manager: <code>manager</code></div>
+                <div class="info-strip-item">Dean: <code>dean</code></div>
+                <div class="info-strip-item">In-Charge: <code>incharge</code></div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="login-footer">
+        &copy; 2026 VFAST &mdash; BITS Pilani. All rights reserved.
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+    <script src="src/js/api-client.js"></script>
+    <script src="src/js/auth.js"></script>
 
     <script>
-        // Redirect to dashboard if user is already logged in
-        getAuthToken() && window.location.replace("./index.html");
-    </script>
+        // Redirect if already logged in
+        if (getAuthToken()) {
+            window.location.replace('./index.html');
+        }
 
-    <script src="https://accounts.google.com/gsi/client" async defer type="text/javascript"></script>
+        // Load remembered username
+        window.addEventListener('load', () => {
+            const remembered = localStorage.getItem('remembered_username');
+            if (remembered) {
+                document.getElementById('username').value = remembered;
+                document.getElementById('rememberMe').checked = true;
+            }
+        });
+
+        // Toggle password visibility
+        function togglePasswordVisibility() {
+            const input = document.getElementById('password');
+            const icon  = document.getElementById('eyeIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fas fa-eye';
+            } else {
+                input.type = 'password';
+                icon.className = 'fas fa-eye-slash';
+            }
+        }
+
+        // Alerts
+        function showError(message) {
+            const el = document.getElementById('errorAlert');
+            document.getElementById('errorMessage').textContent = message;
+            document.getElementById('successAlert').classList.remove('show');
+            el.classList.add('show');
+            setTimeout(() => el.classList.remove('show'), 5500);
+        }
+
+        function showSuccess(message) {
+            const el = document.getElementById('successAlert');
+            document.getElementById('successMessage').textContent = message;
+            document.getElementById('errorAlert').classList.remove('show');
+            el.classList.add('show');
+        }
+
+        // Form submit
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            await handleLogin();
+        });
+
+        async function handleLogin() {
+            const username  = document.getElementById('username').value.trim();
+            const password  = document.getElementById('password').value;
+            const remember  = document.getElementById('rememberMe').checked;
+            const loginBtn  = document.getElementById('loginBtn');
+            const btnText   = document.getElementById('btnText');
+            const btnIcon   = document.getElementById('btnIcon');
+            const btnSpinner= document.getElementById('btnSpinner');
+
+            // Clear field errors
+            document.querySelectorAll('.floating-input').forEach(i => i.classList.remove('input-error'));
+
+            if (!username) {
+                document.getElementById('username').classList.add('input-error');
+                showError('Please enter your username.');
+                return;
+            }
+            if (!password) {
+                document.getElementById('password').classList.add('input-error');
+                showError('Please enter your password.');
+                return;
+            }
+
+            // Loading state
+            loginBtn.disabled = true;
+            btnIcon.style.display = 'none';
+            btnSpinner.style.display = 'inline-block';
+            btnText.textContent = 'Signing in…';
+
+            try {
+                const result = await adminLogin(username, password);
+
+                if (result.success) {
+                    if (remember) localStorage.setItem('remembered_username', username);
+                    else localStorage.removeItem('remembered_username');
+
+                    showSuccess('Login successful! Redirecting…');
+                    btnText.textContent = 'Redirecting…';
+                    setTimeout(() => window.location.replace('./index.html'), 900);
+                } else {
+                    showError(result.message || 'Invalid credentials. Please try again.');
+                    resetBtn();
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                showError('Cannot reach the server. Please ensure the backend is running.');
+                resetBtn();
+            }
+        }
+
+        function resetBtn() {
+            const loginBtn  = document.getElementById('loginBtn');
+            const btnText   = document.getElementById('btnText');
+            const btnIcon   = document.getElementById('btnIcon');
+            const btnSpinner= document.getElementById('btnSpinner');
+            loginBtn.disabled = false;
+            btnIcon.style.display = 'inline';
+            btnSpinner.style.display = 'none';
+            btnText.textContent = 'Login';
+        }
+    </script>
 </body>
 
 </html>

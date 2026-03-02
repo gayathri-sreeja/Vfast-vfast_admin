@@ -1,0 +1,1355 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <title>Reservations | VFAST Admin</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous" />
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" crossorigin="anonymous" />
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <style>
+        :root {
+            --navy:        #0d1b5e;
+            --navy-mid:    #1a2f7a;
+            --green:       #1a6e1a;
+            --green-dark:  #155c15;
+            --green-light: #e8f5e8;
+            --blue-accent: #4a6cf7;
+            --bg:          #dde3f0;
+            --bg2:         #edf0f8;
+            --sidebar-w:   240px;
+            --topbar-h:    60px;
+            --card-r:      14px;
+            --shadow-sm:   0 2px 8px rgba(13,27,94,.08);
+            --shadow-md:   0 6px 22px rgba(13,27,94,.12);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: #1a1a2e;
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f0f3fa; }
+        ::-webkit-scrollbar-thumb { background: #c0c8e8; border-radius: 3px; }
+
+        /* TOP BAR */
+        .topbar {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: var(--topbar-h);
+            background: var(--navy);
+            display: flex;
+            align-items: center;
+            padding: 0 20px 0 0;
+            z-index: 500;
+            box-shadow: 0 2px 12px rgba(0,0,0,.25);
+        }
+
+        .topbar-brand {
+            width: var(--sidebar-w);
+            min-width: var(--sidebar-w);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 16px;
+            border-right: 1px solid rgba(255,255,255,.1);
+            height: 100%;
+            text-decoration: none;
+        }
+
+        .topbar-brand img {
+            height: 32px;
+            filter: brightness(0) invert(1);
+            opacity: .9;
+        }
+
+        .topbar-brand-text strong {
+            display: block;
+            color: #fff;
+            font-size: 13.5px;
+            font-weight: 700;
+        }
+
+        .topbar-brand-text span {
+            display: block;
+            color: rgba(255,255,255,.55);
+            font-size: 10.5px;
+        }
+
+        .topbar-body {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-left: 20px;
+        }
+
+        .topbar-title {
+            color: rgba(255,255,255,.75);
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .topbar-title strong { color: #fff; font-weight: 700; }
+
+        .topbar-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-pill {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            background: rgba(255,255,255,.1);
+            border: 1px solid rgba(255,255,255,.15);
+            border-radius: 40px;
+            padding: 5px 14px 5px 6px;
+        }
+
+        .user-avatar {
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            background: var(--green);
+            color: #fff;
+            font-weight: 700;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .user-name-wrap strong {
+            display: block;
+            color: #fff;
+            font-size: 12.5px;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        .user-name-wrap span {
+            display: block;
+            color: rgba(255,255,255,.55);
+            font-size: 10.5px;
+        }
+
+        .topbar-btn {
+            background: rgba(255,255,255,.1);
+            border: 1px solid rgba(255,255,255,.18);
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            font-size: 12.5px;
+            font-weight: 600;
+            padding: 7px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background .2s, border-color .2s;
+            white-space: nowrap;
+        }
+
+        .topbar-btn:hover {
+            background: rgba(255,255,255,.18);
+            border-color: rgba(255,255,255,.3);
+            color: #fff;
+        }
+
+        .topbar-btn.btn-logout {
+            background: rgba(220,53,69,.25);
+            border-color: rgba(220,53,69,.4);
+        }
+
+        .topbar-btn.btn-logout:hover { background: rgba(220,53,69,.4); }
+
+        /* SIDEBAR */
+        .sidebar {
+            position: fixed;
+            top: var(--topbar-h);
+            left: 0;
+            width: var(--sidebar-w);
+            height: calc(100vh - var(--topbar-h));
+            background: #fff;
+            border-right: 1px solid #dde2f0;
+            overflow-y: auto;
+            z-index: 400;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-section { padding: 16px 12px 6px; }
+
+        .sidebar-section-label {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #a0aac0;
+            padding: 0 8px;
+            margin-bottom: 4px;
+        }
+
+        .sidebar-menu { list-style: none; padding: 0; margin: 0; }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 9px;
+            color: #5a6a8e;
+            text-decoration: none;
+            font-size: 13.5px;
+            font-weight: 500;
+            transition: background .15s, color .15s;
+            margin-bottom: 2px;
+        }
+
+        .sidebar-menu a i { width: 18px; text-align: center; font-size: 14px; }
+
+        .sidebar-menu a:hover { background: var(--bg2); color: var(--navy); }
+
+        .sidebar-menu a.active {
+            background: #e8f0fe;
+            color: var(--blue-accent);
+            font-weight: 600;
+        }
+
+        .sidebar-menu a.active i { color: var(--blue-accent); }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 12px;
+            border-top: 1px solid #edf0f8;
+        }
+
+        .sidebar-footer-text {
+            font-size: 10.5px;
+            color: #a0aac0;
+            text-align: center;
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            margin-left: var(--sidebar-w);
+            margin-top: var(--topbar-h);
+            padding: 24px 28px;
+            min-height: calc(100vh - var(--topbar-h));
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .page-header h1 {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--navy);
+            margin: 0;
+        }
+
+        .page-header p {
+            font-size: 12.5px;
+            color: #6c7a9c;
+            margin: 4px 0 0;
+        }
+
+        /* TABS */
+        .nav-tabs-custom {
+            border-bottom: 2px solid #e0e6f0;
+            gap: 4px;
+        }
+
+        .nav-tabs-custom .nav-link {
+            border: none;
+            border-bottom: 3px solid transparent;
+            padding: 10px 18px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #6c7a9c;
+            background: transparent;
+            border-radius: 0;
+            transition: color .2s, border-color .2s;
+        }
+
+        .nav-tabs-custom .nav-link:hover {
+            color: var(--navy);
+        }
+
+        .nav-tabs-custom .nav-link.active {
+            color: var(--blue-accent);
+            border-bottom-color: var(--blue-accent);
+            background: transparent;
+        }
+
+        .nav-tabs-custom .nav-link .badge {
+            font-size: 11px;
+            padding: 3px 7px;
+            margin-left: 6px;
+        }
+
+        /* RESERVATION CARD */
+        .reservation-card {
+            background: #fff;
+            border-radius: var(--card-r);
+            box-shadow: var(--shadow-sm);
+            padding: 18px;
+            margin-bottom: 16px;
+            transition: transform .2s, box-shadow .2s;
+            border-left: 4px solid transparent;
+        }
+
+        .reservation-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .reservation-card.status-pending { border-left-color: #f39c12; }
+        .reservation-card.status-approved { border-left-color: var(--green); }
+        .reservation-card.status-rejected { border-left-color: #e74c3c; }
+
+        .res-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .res-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--navy);
+            margin: 0;
+        }
+
+        .res-subtitle {
+            font-size: 12px;
+            color: #8a9ac0;
+            margin-top: 2px;
+        }
+
+        .res-badge {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+
+        .res-badge.pending { background: #fef3cd; color: #856404; }
+        .res-badge.approved { background: var(--green-light); color: var(--green); }
+        .res-badge.rejected { background: #f8d7da; color: #721c24; }
+
+        .res-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .res-detail-item {
+            font-size: 12.5px;
+        }
+
+        .res-detail-item strong {
+            display: block;
+            color: #6c7a9c;
+            font-weight: 500;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: .3px;
+            margin-bottom: 2px;
+        }
+
+        .res-detail-item span {
+            color: #1a1a2e;
+            font-weight: 600;
+        }
+
+        .res-purpose {
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 12.5px;
+            color: #5a6a8e;
+            margin-bottom: 14px;
+        }
+
+        .res-purpose strong {
+            color: var(--navy);
+            font-weight: 600;
+        }
+
+        .res-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .res-actions .btn {
+            font-size: 12.5px;
+            font-weight: 600;
+            padding: 7px 16px;
+            border-radius: 8px;
+        }
+
+        .btn-accept {
+            background: var(--green);
+            border-color: var(--green);
+            color: #fff;
+        }
+
+        .btn-accept:hover {
+            background: var(--green-dark);
+            border-color: var(--green-dark);
+            color: #fff;
+        }
+
+        .btn-reject {
+            background: #dc3545;
+            border-color: #dc3545;
+            color: #fff;
+        }
+
+        .btn-reject:hover {
+            background: #bb2d3b;
+            border-color: #bb2d3b;
+            color: #fff;
+        }
+
+        .btn-view {
+            background: var(--bg2);
+            border: 1px solid #d0d8e8;
+            color: #5a6a8e;
+        }
+
+        .btn-view:hover {
+            background: #e0e6f0;
+            color: var(--navy);
+        }
+
+        .rejection-reason {
+            background: #fef2f2;
+            border: 1px solid #fee2e2;
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 12.5px;
+            color: #991b1b;
+            margin-top: 12px;
+        }
+
+        .rejection-reason strong {
+            font-weight: 600;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #8a9ac0;
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: .5;
+        }
+
+        .empty-state h4 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #5a6a8e;
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            font-size: 13px;
+        }
+
+        /* Loading */
+        .loading-spinner {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 60px 20px;
+        }
+
+        /* Stats Row */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-mini {
+            background: #fff;
+            border-radius: 10px;
+            padding: 16px;
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .stat-mini-value {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--navy);
+            line-height: 1;
+        }
+
+        .stat-mini-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: #8a9ac0;
+            text-transform: uppercase;
+            margin-top: 6px;
+        }
+
+        .stat-mini.pending .stat-mini-value { color: #f39c12; }
+        .stat-mini.approved .stat-mini-value { color: var(--green); }
+        .stat-mini.rejected .stat-mini-value { color: #e74c3c; }
+
+        /* Alert */
+        .alert-toast {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 600;
+            max-width: 350px;
+            display: none;
+        }
+
+        .alert-toast.show { display: block; animation: slideIn .3s ease; }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Room Allocation Styles */
+        .room-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .room-card {
+            background: #fff;
+            border: 2px solid #e0e6f0;
+            border-radius: 10px;
+            padding: 14px;
+            text-align: center;
+            cursor: pointer;
+            transition: all .2s;
+        }
+
+        .room-card:hover {
+            border-color: var(--blue-accent);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .room-card.selected {
+            border-color: var(--green);
+            background: var(--green-light);
+        }
+
+        .room-card.occupied {
+            background: #fef2f2;
+            border-color: #fecaca;
+            cursor: not-allowed;
+            opacity: .7;
+        }
+
+        .room-number {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--navy);
+            margin-bottom: 4px;
+        }
+
+        .room-card.occupied .room-number { color: #991b1b; }
+
+        .room-info {
+            font-size: 10px;
+            color: #6c7a9c;
+        }
+
+        .room-occupied-info {
+            font-size: 9px;
+            color: #dc2626;
+            margin-top: 4px;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--navy);
+            margin: 16px 0 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title i { color: var(--blue-accent); }
+
+        .modal-header.bg-navy {
+            background: var(--navy);
+            color: #fff;
+        }
+
+        .modal-header.bg-navy .btn-close {
+            filter: brightness(0) invert(1);
+        }
+
+        .allocated-badge {
+            background: #dbeafe;
+            color: #1d4ed8;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .res-badge.operator_allocated { background: #dbeafe; color: #1d4ed8; }
+        .res-badge.manager_approved, .res-badge.fic_approved, .res-badge.dean_approved { 
+            background: #d1fae5; color: #059669; 
+        }
+        .reservation-card.status-operator_allocated { border-left-color: #3b82f6; }
+        .reservation-card.status-manager_approved { border-left-color: #10b981; }
+        .reservation-card.status-fic_approved { border-left-color: #10b981; }
+        .reservation-card.status-dean_approved { border-left-color: #10b981; }
+
+        .btn-allocate {
+            background: var(--blue-accent);
+            border-color: var(--blue-accent);
+            color: #fff;
+        }
+
+        .btn-allocate:hover {
+            background: #3a5cd8;
+            border-color: #3a5cd8;
+            color: #fff;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .sidebar { display: none; }
+            .main-content { margin-left: 0; }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- TOP BAR -->
+    <header class="topbar">
+        <a href="index.html" class="topbar-brand">
+            <img src="src/img/bits-logo.png" alt="BITS Logo" />
+            <div class="topbar-brand-text">
+                <strong>VFAST Admin</strong>
+                <span>BITS Pilani</span>
+            </div>
+        </a>
+        <div class="topbar-body">
+            <div class="topbar-title">Reservation Management</div>
+            <div class="topbar-user">
+                <div class="user-pill">
+                    <div class="user-avatar" id="userAvatar">A</div>
+                    <div class="user-name-wrap">
+                        <strong id="userName">Admin</strong>
+                        <span id="userRole">Operator</span>
+                    </div>
+                </div>
+                <button class="topbar-btn btn-logout" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Logout
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-section">
+            <div class="sidebar-section-label">Navigation</div>
+            <ul class="sidebar-menu">
+                <li><a href="index.html"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
+                <li><a href="reservations.html" class="active"><i class="fas fa-calendar-check"></i><span>Reservations</span></a></li>
+                <li><a href="#rooms"><i class="fas fa-door-open"></i><span>Rooms</span></a></li>
+                <li><a href="#guests"><i class="fas fa-users"></i><span>Guests</span></a></li>
+                <li><a href="#reports"><i class="fas fa-chart-bar"></i><span>Reports</span></a></li>
+            </ul>
+        </div>
+        <div class="sidebar-section">
+            <div class="sidebar-section-label">Account</div>
+            <ul class="sidebar-menu">
+                <li><a href="change-password.html"><i class="fas fa-key"></i><span>Change Password</span></a></li>
+            </ul>
+        </div>
+        <div class="sidebar-footer">
+            <div class="sidebar-footer-text">&copy; 2026 VFAST · BITS Pilani</div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        <div class="page-header">
+            <div>
+                <h1>Reservations</h1>
+                <p>Manage guest reservation requests</p>
+            </div>
+            <button class="btn btn-primary" onclick="loadReservations()">
+                <i class="fas fa-sync-alt me-1"></i> Refresh
+            </button>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-row">
+            <div class="stat-mini pending">
+                <div class="stat-mini-value" id="statPending">-</div>
+                <div class="stat-mini-label">Pending</div>
+            </div>
+            <div class="stat-mini approved">
+                <div class="stat-mini-value" id="statApproved">-</div>
+                <div class="stat-mini-label">Awaiting Room</div>
+            </div>
+            <div class="stat-mini" style="--stat-color: #3b82f6;">
+                <div class="stat-mini-value" id="statAllocated" style="color: #3b82f6;">-</div>
+                <div class="stat-mini-label">Allocated</div>
+            </div>
+            <div class="stat-mini">
+                <div class="stat-mini-value" id="statTotal">-</div>
+                <div class="stat-mini-label">Total</div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <ul class="nav nav-tabs nav-tabs-custom" id="statusTabs" role="tablist">
+            <li class="nav-item">
+                <button class="nav-link active" data-status="" data-bs-toggle="tab">
+                    All
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-status="PENDING" data-bs-toggle="tab">
+                    <i class="fas fa-clock me-1"></i> Pending
+                    <span class="badge bg-warning text-dark" id="tabPendingCount">0</span>
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-status="AWAITING_ROOM" data-bs-toggle="tab">
+                    <i class="fas fa-check me-1"></i> Awaiting Room
+                    <span class="badge bg-success" id="tabApprovedCount">0</span>
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-status="OPERATOR_ALLOCATED" data-bs-toggle="tab">
+                    <i class="fas fa-door-open me-1"></i> Allocated
+                    <span class="badge bg-primary" id="tabAllocatedCount">0</span>
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-status="REJECTED" data-bs-toggle="tab">
+                    <i class="fas fa-times me-1"></i> Rejected
+                    <span class="badge bg-danger" id="tabRejectedCount">0</span>
+                </button>
+            </li>
+        </ul>
+
+        <!-- Reservations List -->
+        <div class="tab-content mt-3" id="reservationsContainer">
+            <div class="loading-spinner">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Reject Modal -->
+    <div class="modal fade" id="rejectModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Reject Reservation</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="rejectReservationId" />
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Rejection Reason *</label>
+                        <textarea class="form-control" id="rejectReason" rows="3" 
+                            placeholder="Please provide a reason for rejecting this reservation..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger" onclick="submitReject()">
+                        <i class="fas fa-times me-1"></i> Reject Reservation
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Room Allocation Modal -->
+    <div class="modal fade" id="roomAllocationModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title"><i class="fas fa-door-open me-2"></i>Allocate Room</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="allocateBookingId" />
+                    
+                    <div class="alert alert-info mb-3">
+                        <strong>Booking Details:</strong>
+                        <div id="allocateBookingInfo" class="mt-2 small"></div>
+                    </div>
+                    
+                    <h6 class="mb-3"><i class="fas fa-bed me-1"></i> Available Rooms</h6>
+                    
+                    <div id="roomsLoading" class="text-center py-4">
+                        <div class="spinner-border text-primary"></div>
+                        <p class="mt-2 text-muted">Loading available rooms...</p>
+                    </div>
+                    
+                    <div id="roomsContainer" class="row" style="display:none;"></div>
+                    
+                    <div id="noRoomsMessage" class="alert alert-warning" style="display:none;">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        No rooms available for the selected dates and room type.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-success" id="confirmAllocateBtn" onclick="confirmAllocation()" disabled>
+                        <i class="fas fa-check me-1"></i> Confirm Allocation
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Alert -->
+    <div class="alert alert-success alert-toast" id="toastAlert">
+        <i class="fas fa-check-circle me-2"></i>
+        <span id="toastMessage"></span>
+    </div>
+
+    <style>
+        .room-card {
+            background: #fff;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .room-card:hover { border-color: #3b82f6; box-shadow: 0 4px 12px rgba(59,130,246,.15); }
+        .room-card.selected { border-color: #10b981; background: #ecfdf5; }
+        .room-card.unavailable { opacity: 0.5; cursor: not-allowed; background: #f3f4f6; }
+        .room-card .room-number { font-size: 1.25rem; font-weight: 700; color: #1e3a5f; }
+        .room-card .room-floor { font-size: 0.85rem; color: #6b7280; }
+        .room-card .room-type { font-size: 0.75rem; color: #9ca3af; }
+    </style>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        const API_BASE = 'http://localhost:8000/api/v1';
+        let allReservations = [];
+        let currentFilter = '';
+
+        // ═══════════════════════════════════════════════════════════
+        // INITIALIZATION
+        // ═══════════════════════════════════════════════════════════
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check login
+            const token = localStorage.getItem('admin_token');
+            const admin = JSON.parse(localStorage.getItem('admin') || '{}');
+
+            if (!token || !admin.id) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Display admin info
+            document.getElementById('userName').textContent = admin.name || 'Admin';
+            document.getElementById('userRole').textContent = admin.role_name || 'Operator';
+            document.getElementById('userAvatar').textContent = (admin.name || 'A').charAt(0).toUpperCase();
+
+            // Tab click handlers
+            document.querySelectorAll('#statusTabs .nav-link').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    document.querySelectorAll('#statusTabs .nav-link').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    currentFilter = this.dataset.status;
+                    renderReservations();
+                });
+            });
+
+            // Load reservations
+            loadReservations();
+        });
+
+        // ═══════════════════════════════════════════════════════════
+        // API CALLS
+        // ═══════════════════════════════════════════════════════════
+
+        async function loadReservations() {
+            const container = document.getElementById('reservationsContainer');
+            container.innerHTML = `
+                <div class="loading-spinner">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            `;
+
+            try {
+                const token = localStorage.getItem('admin_token');
+                // Use operator endpoint for booking list
+                const res = await fetch(`${API_BASE}/admin/operator/bookings`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                const data = await res.json();
+
+                if (data.status === 'success') {
+                    allReservations = data.data.bookings;
+                    updateStats();
+                    renderReservations();
+                } else {
+                    container.innerHTML = `
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-circle me-2"></i>
+                            Failed to load reservations: ${data.detail || 'Unknown error'}
+                        </div>
+                    `;
+                }
+            } catch (err) {
+                container.innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        Error: ${err.message}
+                    </div>
+                `;
+            }
+        }
+
+        async function acceptReservation(id) {
+            // For PENDING bookings - approve them first
+            if (!confirm('Approve this reservation?')) return;
+
+            const btn = event.target;
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Approving...';
+
+            try {
+                const token = localStorage.getItem('admin_token');
+                const res = await fetch(`${API_BASE}/admin/operator/bookings/${id}/approve`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                const data = await res.json();
+
+                if (data.status === 'success') {
+                    showToast('Reservation approved! Now ready for room allocation.', 'success');
+                    loadReservations();
+                } else {
+                    showToast(data.detail || 'Failed to approve reservation', 'danger');
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-check me-1"></i> Approve';
+                }
+            } catch (err) {
+                showToast('Error: ' + err.message, 'danger');
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-check me-1"></i> Approve';
+            }
+        }
+
+        let selectedRoomId = null;
+
+        async function openRoomAllocationModal(bookingId) {
+            const booking = allReservations.find(r => r.id === bookingId);
+            if (!booking) {
+                showToast('Booking not found', 'danger');
+                return;
+            }
+
+            const displayName = booking.guest_name || booking.display_name || 'Unknown';
+
+            document.getElementById('allocateBookingId').value = bookingId;
+            document.getElementById('allocateBookingInfo').innerHTML = `
+                <div class="row">
+                    <div class="col-6"><strong>Guest:</strong> ${displayName}</div>
+                    <div class="col-6"><strong>Room Type:</strong> ${booking.room_type}</div>
+                    <div class="col-6"><strong>Check In:</strong> ${booking.check_in}</div>
+                    <div class="col-6"><strong>Check Out:</strong> ${booking.check_out}</div>
+                    <div class="col-6"><strong>Guests:</strong> ${booking.pax} person(s)</div>
+                    <div class="col-6"><strong>Status:</strong> ${booking.status}</div>
+                </div>
+            `;
+
+            document.getElementById('roomsLoading').style.display = 'block';
+            document.getElementById('roomsContainer').style.display = 'none';
+            document.getElementById('noRoomsMessage').style.display = 'none';
+            document.getElementById('confirmAllocateBtn').disabled = true;
+            selectedRoomId = null;
+
+            new bootstrap.Modal(document.getElementById('roomAllocationModal')).show();
+
+            // Load available rooms
+            try {
+                const token = localStorage.getItem('admin_token');
+                const res = await fetch(`${API_BASE}/admin/operator/rooms/available?booking_id=${bookingId}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                const data = await res.json();
+                document.getElementById('roomsLoading').style.display = 'none';
+
+                if (data.status === 'success' && data.data.rooms && data.data.rooms.length > 0) {
+                    renderAvailableRooms(data.data.rooms);
+                    document.getElementById('roomsContainer').style.display = 'flex';
+                } else {
+                    document.getElementById('noRoomsMessage').style.display = 'block';
+                }
+            } catch (err) {
+                document.getElementById('roomsLoading').style.display = 'none';
+                document.getElementById('noRoomsMessage').innerHTML = `<i class="fas fa-exclamation-triangle me-2"></i>Error: ${err.message}`;
+                document.getElementById('noRoomsMessage').style.display = 'block';
+            }
+        }
+
+        function renderAvailableRooms(rooms) {
+            const container = document.getElementById('roomsContainer');
+            container.innerHTML = rooms.map(room => `
+                <div class="col-md-4 col-sm-6 mb-3">
+                    <div class="room-card ${room.is_available ? '' : 'unavailable'}" 
+                         data-room-id="${room.room_id}" 
+                         onclick="${room.is_available ? `selectRoom(${room.room_id})` : ''}">
+                        <div class="room-number">${room.room_number}</div>
+                        <div class="room-floor">Floor ${room.floor_number}</div>
+                        <div class="room-type">${room.room_type_name || 'Standard'}</div>
+                        <div class="mt-2">
+                            ${room.is_available 
+                                ? '<span class="badge bg-success">Available</span>' 
+                                : '<span class="badge bg-secondary">Occupied</span>'}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectRoom(roomId) {
+            document.querySelectorAll('.room-card').forEach(card => card.classList.remove('selected'));
+            const selectedCard = document.querySelector(`.room-card[data-room-id="${roomId}"]`);
+            if (selectedCard) {
+                selectedCard.classList.add('selected');
+                selectedRoomId = roomId;
+                document.getElementById('confirmAllocateBtn').disabled = false;
+            }
+        }
+
+        async function confirmAllocation() {
+            const bookingId = document.getElementById('allocateBookingId').value;
+            if (!selectedRoomId) {
+                showToast('Please select a room', 'warning');
+                return;
+            }
+
+            const confirmBtn = document.getElementById('confirmAllocateBtn');
+            confirmBtn.disabled = true;
+            confirmBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Allocating...';
+
+            try {
+                const token = localStorage.getItem('admin_token');
+                const res = await fetch(`${API_BASE}/admin/operator/bookings/${bookingId}/allocate`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ room_id: selectedRoomId })
+                });
+
+                const data = await res.json();
+
+                if (data.status === 'success') {
+                    bootstrap.Modal.getInstance(document.getElementById('roomAllocationModal')).hide();
+                    showToast('Room allocated successfully!', 'success');
+                    loadReservations();
+                } else {
+                    showToast(data.detail || 'Failed to allocate room', 'danger');
+                }
+            } catch (err) {
+                showToast('Error: ' + err.message, 'danger');
+            } finally {
+                confirmBtn.disabled = false;
+                confirmBtn.innerHTML = '<i class="fas fa-check me-1"></i> Confirm Allocation';
+            }
+        }
+
+        function openRejectModal(id) {
+            document.getElementById('rejectReservationId').value = id;
+            document.getElementById('rejectReason').value = '';
+            new bootstrap.Modal(document.getElementById('rejectModal')).show();
+        }
+
+        async function submitReject() {
+            const id = document.getElementById('rejectReservationId').value;
+            const reason = document.getElementById('rejectReason').value.trim();
+
+            if (!reason) {
+                alert('Please provide a rejection reason');
+                return;
+            }
+
+            try {
+                const token = localStorage.getItem('admin_token');
+                const res = await fetch(`${API_BASE}/admin/operator/bookings/${id}/reject`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ reason })
+                });
+
+                const data = await res.json();
+
+                if (data.status === 'success') {
+                    bootstrap.Modal.getInstance(document.getElementById('rejectModal')).hide();
+                    showToast('Reservation rejected', 'warning');
+                    loadReservations();
+                } else {
+                    showToast(data.detail || 'Failed to reject reservation', 'danger');
+                }
+            } catch (err) {
+                showToast('Error: ' + err.message, 'danger');
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // RENDERING
+        // ═══════════════════════════════════════════════════════════
+
+        function updateStats() {
+            const pending = allReservations.filter(r => r.status === 'PENDING').length;
+            const awaitingRoom = allReservations.filter(r => ['MANAGER_APPROVED', 'FIC_APPROVED', 'DEAN_APPROVED'].includes(r.status)).length;
+            const allocated = allReservations.filter(r => r.status === 'OPERATOR_ALLOCATED').length;
+            const rejected = allReservations.filter(r => r.status === 'REJECTED').length;
+
+            document.getElementById('statPending').textContent = pending;
+            document.getElementById('statApproved').textContent = awaitingRoom;
+            document.getElementById('statAllocated').textContent = allocated;
+            document.getElementById('statTotal').textContent = allReservations.length;
+
+            document.getElementById('tabPendingCount').textContent = pending;
+            document.getElementById('tabApprovedCount').textContent = awaitingRoom;
+            document.getElementById('tabRejectedCount').textContent = rejected;
+            if (document.getElementById('tabAllocatedCount')) {
+                document.getElementById('tabAllocatedCount').textContent = allocated;
+            }
+        }
+
+        function renderReservations() {
+            const container = document.getElementById('reservationsContainer');
+            let filtered = allReservations;
+
+            if (currentFilter) {
+                if (currentFilter === 'AWAITING_ROOM') {
+                    filtered = allReservations.filter(r => ['MANAGER_APPROVED', 'FIC_APPROVED', 'DEAN_APPROVED'].includes(r.status));
+                } else {
+                    filtered = allReservations.filter(r => r.status === currentFilter);
+                }
+            }
+
+            if (filtered.length === 0) {
+                const filterLabel = currentFilter === 'AWAITING_ROOM' ? 'awaiting room allocation' : currentFilter.toLowerCase().replace(/_/g, ' ');
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <h4>No Reservations Found</h4>
+                        <p>There are no ${filterLabel || ''} reservations at the moment.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(r => renderCard(r)).join('');
+        }
+
+        function renderCard(r) {
+            const statusClass = r.status.toLowerCase();
+            const isPending = r.status === 'PENDING';
+            const isApprovedAwaitingRoom = ['MANAGER_APPROVED', 'FIC_APPROVED', 'DEAN_APPROVED'].includes(r.status);
+            const isProfessional = r.booking_type === 'FACULTY_PROFESSIONAL';
+
+            // Use correct field names from operator endpoint
+            const displayName = r.guest_name || r.display_name || 'Unknown';
+            const displayDetail = r.guest_detail || r.display_detail || '';
+
+            // Format booking type
+            let bookingTypeLabel = r.booking_type;
+            if (r.booking_type === 'FACULTY_PROFESSIONAL') bookingTypeLabel = 'Faculty (Professional)';
+            else if (r.booking_type === 'FACULTY_PERSONAL') bookingTypeLabel = 'Faculty (Personal)';
+            else if (r.booking_type === 'STUDENT') bookingTypeLabel = 'Student/Alumni';
+
+            // Format allocated room display
+            let allocatedRoomDisplay = '';
+            if (r.allocated_room) {
+                if (typeof r.allocated_room === 'object') {
+                    allocatedRoomDisplay = r.allocated_room.room_number || `Room #${r.allocated_room.room_id}`;
+                } else {
+                    allocatedRoomDisplay = r.allocated_room;
+                }
+            }
+
+            return `
+                <div class="reservation-card status-${statusClass}">
+                    <div class="res-header">
+                        <div>
+                            <h5 class="res-title">
+                                ${isProfessional ? `📢 ${displayName}` : `👤 ${displayName}`}
+                            </h5>
+                            <div class="res-subtitle">
+                                ${isProfessional && displayDetail ? `Department: ${displayDetail} · ` : ''}
+                                Booking #${r.id} · ${bookingTypeLabel}
+                            </div>
+                        </div>
+                        <span class="res-badge ${statusClass}">${r.status.replace(/_/g, ' ')}</span>
+                    </div>
+
+                    <div class="res-details">
+                        <div class="res-detail-item">
+                            <strong>Check In</strong>
+                            <span>${r.check_in || 'N/A'}</span>
+                        </div>
+                        <div class="res-detail-item">
+                            <strong>Check Out</strong>
+                            <span>${r.check_out || 'N/A'}</span>
+                        </div>
+                        <div class="res-detail-item">
+                            <strong>Guests</strong>
+                            <span>${r.pax} person(s)</span>
+                        </div>
+                        <div class="res-detail-item">
+                            <strong>Room Type</strong>
+                            <span>${r.room_type}</span>
+                        </div>
+                        <div class="res-detail-item">
+                            <strong>Email</strong>
+                            <span>${r.email}</span>
+                        </div>
+                        <div class="res-detail-item">
+                            <strong>Phone</strong>
+                            <span>${r.phone_number || 'N/A'}</span>
+                        </div>
+                    </div>
+
+                    ${r.purpose_of_visit ? `
+                        <div class="res-purpose">
+                            <strong>Purpose:</strong> ${r.purpose_of_visit}
+                        </div>
+                    ` : ''}
+
+                    ${r.status === 'REJECTED' && r.manager_rejected_reason ? `
+                        <div class="rejection-reason">
+                            <strong>Rejection Reason:</strong> ${r.manager_rejected_reason}
+                        </div>
+                    ` : ''}
+
+                    ${r.status === 'OPERATOR_ALLOCATED' && allocatedRoomDisplay ? `
+                        <div class="allocated-badge mt-2 p-2 bg-primary-subtle rounded">
+                            <i class="fas fa-door-open text-primary me-1"></i>
+                            <strong>Room Allocated:</strong> ${allocatedRoomDisplay}
+                        </div>
+                    ` : ''}
+
+                    <div class="res-actions">
+                        ${isPending ? `
+                            <button class="btn btn-accept" onclick="acceptReservation(${r.id})">
+                                <i class="fas fa-check me-1"></i> Approve
+                            </button>
+                            <button class="btn btn-reject" onclick="openRejectModal(${r.id})">
+                                <i class="fas fa-times me-1"></i> Reject
+                            </button>
+                        ` : ''}
+                        ${isApprovedAwaitingRoom ? `
+                            <button class="btn btn-success" onclick="openRoomAllocationModal(${r.id})">
+                                <i class="fas fa-door-open me-1"></i> Allocate Room
+                            </button>
+                            <button class="btn btn-reject" onclick="openRejectModal(${r.id})">
+                                <i class="fas fa-times me-1"></i> Reject
+                            </button>
+                        ` : ''}
+                        <button class="btn btn-view" onclick="viewDetails(${r.id})">
+                            <i class="fas fa-eye me-1"></i> View Details
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function viewDetails(id) {
+            // For now, just show alert - can expand to modal later
+            const r = allReservations.find(res => res.id === id);
+            if (r) {
+                const displayName = r.guest_name || r.display_name || 'Unknown';
+                alert(`Reservation #${r.id}\n\nName: ${displayName}\nEmail: ${r.email}\nStatus: ${r.status}\nPurpose: ${r.purpose_of_visit || 'N/A'}\nSpecial Requirements: ${r.special_requirements || 'None'}`);
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // UTILITIES
+        // ═══════════════════════════════════════════════════════════
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toastAlert');
+            const msgEl = document.getElementById('toastMessage');
+
+            toast.className = `alert alert-${type} alert-toast show`;
+            msgEl.textContent = message;
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function logout() {
+            localStorage.removeItem('admin_token');
+            localStorage.removeItem('admin');
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>

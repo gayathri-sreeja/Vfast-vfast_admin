@@ -1,3 +1,8 @@
+/**
+ * VFAST Admin Panel Custom Styles
+ * Extends the base style.css with admin-specific styling
+ */
+
 #calendar {
     max-width: 900px;
     margin: 0 auto;
